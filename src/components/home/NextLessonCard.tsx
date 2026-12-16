@@ -1,13 +1,18 @@
+// ============================================================
+// components/home/NextLessonCard.tsx : grande carte « PROCHAIN COURS » (style Fineed)
+// ============================================================
+// Carte sombre (t.ink) avec accents vert citron : icône de la matière, nom,
+// professeur et salle, horaire, et "Se termine dans…" / "Commence dans…".
+// Pendant un cours, une barre de progression vert citron montre l'avancement.
+// La LOGIQUE (quel cours, combien de minutes) vient de getNextLesson (utils/time).
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { getSubject } from '../../data/mock';
-import { useTheme } from '../../theme';
-import { formatDuration, relativeDayLabel, type NextLesson } from '../../utils/time';
+import { subjectIcon } from '@/constants/subjects';
+import { getSubject } from '@/data/mock';
+import { fonts, radius, space, useTheme } from '@/theme';
+import { formatDuration, relativeDayLabel, type NextLesson } from '@/utils/time';
 import { Card } from '../Card';
-
-const SOFT_WHITE = 'rgba(255,255,255,0.22)';
-const TRACK_WHITE = 'rgba(255,255,255,0.3)';
 
 type Props = { next: NextLesson | null; now: Date; onPress: () => void };
 
@@ -18,7 +23,7 @@ export function NextLessonCard({ next, now, onPress }: Props) {
     return (
       <Card style={styles.empty}>
         <Ionicons name="moon-outline" size={28} color={t.muted} />
-        <Text style={{ color: t.muted }}>Aucun cours à venir.</Text>
+        <Text style={[styles.emptyText, { color: t.muted }]}>Aucun cours à venir.</Text>
       </Card>
     );
   }
@@ -31,34 +36,60 @@ export function NextLessonCard({ next, now, onPress }: Props) {
   else if (next.dayOffset === 0) when = `Commence dans ${formatDuration(next.minutes)}`;
   else when = `${relativeDayLabel(next.dayOffset, now)} à ${next.lesson.start}`;
 
+  // Texte secondaire sur fond sombre : la couleur `onInk` à ~65 % d'opacité (suffixe "A6").
+  const soft = `${t.onInk}A6`;
+
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.hero,
-        { backgroundColor: subject?.color ?? t.primary },
-        pressed && styles.pressed,
-      ]}
+      accessibilityRole="button"
+      accessibilityLabel={`${ongoing ? 'Cours en cours' : 'Prochain cours'} : ${subject?.name ?? 'Cours'}, ${when}`}
+      style={({ pressed }) => [styles.hero, { backgroundColor: t.ink }, pressed && styles.pressed]}
     >
+      {/* Ligne 1 : icône + matière + professeur/salle */}
       <View style={styles.top}>
-        <View style={[styles.pill, { backgroundColor: SOFT_WHITE }]}>
-          <Text style={styles.pillText}>{ongoing ? '● En cours' : 'Prochain cours'}</Text>
+        <View style={[styles.icon, { backgroundColor: t.primary }]}>
+          <Ionicons
+            name={subjectIcon(next.lesson.subjectId)}
+            size={24}
+            color={t.onPrimary}
+          />
         </View>
-        <Text style={styles.time}>
-          {next.lesson.start} - {next.lesson.end}
-        </Text>
+        <View style={styles.flex}>
+          <Text numberOfLines={1} style={[styles.title, { color: t.onInk }]}>
+            {subject?.name ?? 'Cours'}
+          </Text>
+          <Text numberOfLines={1} style={[styles.meta, { color: soft }]}>
+            {subject ? `${subject.teacher} · ` : ''}Salle {next.lesson.room}
+          </Text>
+        </View>
       </View>
 
-      <Text style={styles.title}>{subject?.name ?? 'Cours'}</Text>
-      <Text style={styles.meta}>
-        {subject?.teacher} · Salle {next.lesson.room}
-      </Text>
+      {/* Ligne 2 : pastille d'état + horaire */}
+      <View style={styles.row}>
+        <View style={[styles.pill, { backgroundColor: t.primary }]}>
+          <Text style={[styles.pillText, { color: t.onPrimary }]}>
+            {ongoing ? '● En cours' : 'À venir'}
+          </Text>
+        </View>
+        <View style={styles.timeRow}>
+          <Ionicons name="time-outline" size={16} color={soft} />
+          <Text style={[styles.time, { color: t.onInk }]}>
+            {next.lesson.start} - {next.lesson.end}
+          </Text>
+        </View>
+      </View>
 
-      <Text style={styles.when}>{when}</Text>
+      <Text style={[styles.when, { color: t.onInk }]}>{when}</Text>
 
       {ongoing ? (
-        <View style={[styles.track, { backgroundColor: TRACK_WHITE }]}>
-          <View style={[styles.fill, { width: `${Math.round(next.progress * 100)}%` }]} />
+        <View style={[styles.track, { backgroundColor: `${t.onInk}26` }]}>
+          <View
+            style={[
+              styles.fill,
+              { backgroundColor: t.primary, width: `${Math.round(next.progress * 100)}%` },
+            ]}
+          />
         </View>
       ) : null}
     </Pressable>
@@ -66,16 +97,27 @@ export function NextLessonCard({ next, now, onPress }: Props) {
 }
 
 const styles = StyleSheet.create({
-  hero: { borderRadius: 20, padding: 18, gap: 4 },
+  hero: { borderRadius: radius.card + 4, padding: space.xl - 4, gap: space.lg },
   pressed: { opacity: 0.9 },
-  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  pill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-  pillText: { color: '#fff', fontSize: 12, fontWeight: '700' },
-  time: { color: '#fff', fontWeight: '600' },
-  title: { color: '#fff', fontSize: 26, fontWeight: '800' },
-  meta: { color: 'rgba(255,255,255,0.85)', fontSize: 14 },
-  when: { color: '#fff', fontSize: 15, fontWeight: '700', marginTop: 10 },
-  track: { height: 6, borderRadius: 3, marginTop: 10, overflow: 'hidden' },
-  fill: { height: 6, borderRadius: 3, backgroundColor: '#fff' },
-  empty: { alignItems: 'center', gap: 8, paddingVertical: 24 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  icon: {
+    width: 52,
+    height: 52,
+    borderRadius: radius.input,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  flex: { flex: 1, gap: 2 },
+  title: { fontSize: 20, fontFamily: fonts.bold },
+  meta: { fontSize: 14, fontFamily: fonts.medium },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  pill: { borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 6 },
+  pillText: { fontSize: 12, fontFamily: fonts.bold },
+  timeRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  time: { fontSize: 14, fontFamily: fonts.semibold },
+  when: { fontSize: 16, fontFamily: fonts.bold },
+  track: { height: 6, borderRadius: 3, overflow: 'hidden' },
+  fill: { height: 6, borderRadius: 3 },
+  empty: { alignItems: 'center', gap: 8, paddingVertical: space.xl },
+  emptyText: { fontFamily: fonts.medium },
 });

@@ -7,13 +7,26 @@ import type {
     Subject,
 } from '@/types';
 
+// Les dates des devoirs et des annonces sont calculées PAR RAPPORT À AUJOURD'HUI :
+// ainsi les données de test restent réalistes quel que soit le jour où on lance l'app.
+// isoFromToday(1) -> la date de demain au format "AAAA-MM-JJ" ; isoFromToday(-1) -> hier.
+function isoFromToday(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${mm}-${dd}`;
+}
+
 export const student: Student = {
     firstName: 'John',
     lastName: 'Doe',
     className: '3eme A',
     school: 'Lycée Jean Moulin',
     studentNumber: '2026-1243',
-}
+    phone: '07 12 34 56 78',
+    email: 'john.doe@ecole.fr',
+};
 
 export const subjects: Subject[] = [
   { id: 'maths', name: 'Mathématiques', teacher: 'M. Diallo', color: '#2563eb', coefficient: 4 },
@@ -63,35 +76,35 @@ export const homework: Homework[] = [
     subjectId: 'maths',
     title: 'Exercices 4 à 9 p. 112',
     description: 'Résoudre les exercices sur les équations du second degré. Détailler chaque étape du calcul.',
-    dueDate: '2026-10-28',
+    dueDate: isoFromToday(1),
   },
   {
     id: 'h2',
     subjectId: 'francais',
     title: 'Lire le chapitre 3',
     description: 'Lire le chapitre 3 du roman étudié et préparer trois questions pour la discussion en classe.',
-    dueDate: '2026-10-29',
+    dueDate: isoFromToday(2),
   },
   {
     id: 'h3',
     subjectId: 'anglais',
     title: 'Préparer une présentation orale',
     description: 'Présenter votre ville en 2 minutes, en anglais. Utiliser au moins 10 mots de vocabulaire de la leçon.',
-    dueDate: '2026-10-30',
+    dueDate: isoFromToday(4),
   },
   {
     id: 'h4',
     subjectId: 'svt',
     title: 'Compte rendu du TP',
     description: 'Rédiger le compte rendu du TP sur la cellule, avec schéma légendé.',
-    dueDate: '2026-11-03',
+    dueDate: isoFromToday(6),
   },
   {
     id: 'h5',
     subjectId: 'hg',
     title: 'Fiche de révision',
     description: 'Faire une fiche de révision sur les causes de la Première Guerre mondiale.',
-    dueDate: '2026-11-05',
+    dueDate: isoFromToday(-1),
   },
 ];
 
@@ -100,8 +113,9 @@ export const announcements: Announcement[] = [
     id: 'a1',
     title: 'Réunion parents-professeurs',
     content:
-      "La réunion parents-professeurs aura lieu le samedi 7 novembre à partir de 9h dans la salle polyvalente. Un créneau de 10 minutes par famille. L'inscription se fait auprès de la vie scolaire.",
-    date: '2026-10-24',
+      "La réunion parents-professeurs aura lieu samedi prochain à partir de 9h dans la salle polyvalente. Un créneau de 10 minutes par famille. L'inscription se fait auprès de la vie scolaire.",
+    date: isoFromToday(0),
+    time: '08:30',
     category: 'event',
   },
   {
@@ -109,23 +123,26 @@ export const announcements: Announcement[] = [
     title: 'Fermeture exceptionnelle de la cantine',
     content:
       "La cantine sera fermée jeudi pour travaux. Les élèves demi-pensionnaires devront apporter un repas froid. Un service de remplacement sera proposé à partir de la semaine suivante.",
-    date: '2026-10-23',
+    date: isoFromToday(-1),
+    time: '16:45',
     category: 'urgent',
   },
   {
     id: 'a3',
     title: 'Inscriptions aux clubs',
     content:
-      "Les inscriptions aux clubs (théâtre, robotique, football, échecs) sont ouvertes jusqu'au 15 novembre. Rendez-vous au bureau de la vie scolaire.",
-    date: '2026-10-20',
+      "Les inscriptions aux clubs (théâtre, robotique, football, échecs) sont ouvertes jusqu'à la fin du mois. Rendez-vous au bureau de la vie scolaire.",
+    date: isoFromToday(-3),
+    time: '10:00',
     category: 'info',
   },
   {
     id: 'a4',
     title: 'Sortie pédagogique au musée',
     content:
-      "Les classes de 3e se rendront au musée le 12 novembre. Prévoir une tenue adaptée et un pique-nique. L'autorisation signée est à rendre avant le 5 novembre.",
-    date: '2026-10-18',
+      "Les classes de 3e se rendront au musée dans deux semaines. Prévoir une tenue adaptée et un pique-nique. L'autorisation signée est à rendre avant la fin de la semaine.",
+    date: isoFromToday(-9),
+    time: '14:20',
     category: 'event',
   },
 ];

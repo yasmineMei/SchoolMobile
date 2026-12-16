@@ -1,7 +1,9 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { Pressable } from 'react-native';
+// ============================================================
+// components/SectionTitle.tsx : titre de section + lien « Voir tout » (style Fineed)
+// ============================================================
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { useTheme } from '../theme';
+import { fonts, useTheme } from '../theme';
 
 type Props = { title: string; actionLabel?: string; onAction?: () => void };
 
@@ -11,8 +13,9 @@ export function SectionTitle({ title, actionLabel, onAction }: Props) {
     <View style={styles.row}>
       <Text style={[styles.title, { color: t.text }]}>{title}</Text>
       {actionLabel && onAction ? (
-        <Pressable onPress={onAction} hitSlop={10}>
-          <Text style={{ color: t.primary, fontWeight: '600' }}>{actionLabel}</Text>
+        // hitSlop agrandit la zone touchable sans changer l'apparence.
+        <Pressable onPress={onAction} hitSlop={10} accessibilityRole="button">
+          <Text style={[styles.action, { color: t.muted }]}>{actionLabel}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -20,11 +23,7 @@ export function SectionTitle({ title, actionLabel, onAction }: Props) {
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  title: { fontSize: 18, fontWeight: '700' },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  title: { fontSize: 18, fontFamily: fonts.bold },
+  action: { fontSize: 14, fontFamily: fonts.medium },
 });

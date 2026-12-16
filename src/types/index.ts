@@ -1,3 +1,8 @@
+import type { Ionicons } from '@expo/vector-icons';
+
+// Nom d'une icône Ionicons valide (TypeScript refuse les noms inexistants).
+export type IconName = keyof typeof Ionicons.glyphMap;
+
 export type Weekday = 'Lun' | 'Mar' | 'Mer' | 'Jeu' | 'Ven';
 export const WEEKDAYS: Weekday[] = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven'];
 
@@ -7,6 +12,8 @@ export type Student = {
   className: string;
   school: string;
   studentNumber: string;
+  phone?: string; // facultatif : renseigné à l'inscription ou dans « Modifier le profil »
+  email?: string;
 };
 
 export type Subject = {
@@ -47,6 +54,7 @@ export type Announcement = {
   id: string;
   title: string;
   content: string;
-  date: string;
+  date: string; // AAAA-MM-JJ
+  time: string; // HH:MM (heure de publication)
   category: 'info' | 'event' | 'urgent';
 };

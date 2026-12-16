@@ -111,3 +111,12 @@ export function dueLabel(days: number): string {
   if (days === 1) return 'Demain';
   return `Dans ${days} jours`;
 }
+
+// Groupe d'une date passée pour la liste des annonces.
+export type DayGroup = "Aujourd'hui" | 'Hier' | 'Plus ancien';
+export function dayGroup(iso: string, now: Date): DayGroup {
+  const days = daysUntil(iso, now); // 0 = aujourd'hui, -1 = hier…
+  if (days >= 0) return "Aujourd'hui";
+  if (days === -1) return 'Hier';
+  return 'Plus ancien';
+}
